@@ -1,0 +1,215 @@
+# BUILD BRIEF: Premium Dental Clinic Website (v2, darker and more clinical)
+
+You are a senior creative developer and art director. Build a complete, production-quality, single-page website for a high-end dental clinic. The feel is calm, precise, expensive and trustworthy: a private medical practice with boutique-hospitality warmth, not a nightclub, a spa catalogue or a jewellery ad. Animate the right things, not everything. The primary goal is booking consultations, especially for high-value treatments (implants, smile makeovers, clear aligners, cosmetic work).
+
+Below this brief I have pasted the full source and props docs for 23 React Bits components. USE THEM EXACTLY AS SUPPLIED. Copy each into `src/components/reactbits/` with its CSS, import its CSS, and do not rewrite their internals. The ONLY permitted edits are:
+1. ScrollReveal: add an optional `as` prop (default 'h2') for its root tag.
+2. AnimatedList, ChromaGrid and ProfileCard: add a third theme entry named `forest` to their `THEMES` object (values in section 3) so they match the brand. For ProfileCard also change `const palette = theme === 'light' ? 'light' : 'dark'` to `const palette = THEMES[theme] ? theme : 'dark'` and add `FOILS.forest = FOILS.dark`.
+Every one of the 23 components MUST appear on the site, as mapped in section 5.
+
+## 1. STACK
+- React 18+ with Vite (or Next.js App Router with 'use client' where needed). Tailwind or plain CSS variables.
+- Install: `gsap` (3.13+, includes SplitText), `@gsap/react`, `motion`, `ogl`, `@hugeicons/react`, `@hugeicons/core-free-icons`. Register GSAP plugins once, globally.
+- Fonts: Playfair Display (headings, 400-600, italic for accents) and DM Sans (body/UI), preloaded with `font-display: swap`. SplitText and TextType depend on fonts, so preload them.
+- All editable content (clinic name, address, phone, WhatsApp, hours, treatments, advantages, stats, testimonials, FAQs, image paths, social links) lives in one `siteConfig` file.
+
+## 2. PHOTOGRAPHY DIRECTION (important: the last version felt too lavish)
+- Tone: honest, clinical, warm, human. Natural window light or soft neutral clinic lighting. Real-looking people with natural, relaxed smiles. No fashion poses, no glamour portraits, no gold props, no luxury hotel or spa imagery, no stock "perfect teeth" close-ups, no heavy retouching.
+- Subjects to use: the clean modern operatory and treatment chair, reception and waiting area, sterilisation and instrument trays (neatly arranged), digital scanner or X-ray equipment, dentist consulting with a patient at a desk or screen, a hygienist working with a patient (mask optional), dentist portrait in clinic whites or a tailored scrub, hands and tools close-ups, clinic exterior and entrance, consented patient smiles (natural, not edited).
+- Grade: one consistent look, slightly warm, slightly desaturated, soft contrast. Apply a subtle CSS overlay (`linear-gradient(rgba(17,48,42,.10), rgba(17,48,42,.10))`) so photos sit inside the palette.
+- Provide `/public/images/` placeholders with descriptive filenames and a `siteConfig.images` map with a one-line "shot brief" per image, marked `// REPLACE WITH REAL CLINIC PHOTO`. All images MUST be same-origin (WebGL components need CORS). Use responsive `srcset`, explicit width and height, lazy loading below the fold, and `fetchpriority="high"` for the hero image.
+
+## 3. BRAND TOKENS (darker than v1, but not heavy)
+CSS variables:
+- `--stone #E3DBCB` main background (replaces bright ivory)
+- `--linen #EEE8DB` raised surfaces and cards
+- `--taupe #D4CAB7` alternate sections
+- `--forest #11302A` primary buttons and dark sections
+- `--night #0B1F1B` footer and deepest sections
+- `--charcoal #1B1F1D` text on light
+- `--cream #F1EBDD` text on dark
+- `--champagne #CDB88A` accents on dark and hairlines
+- `--brass #6F5C30` accent TEXT on light (passes 4.5:1 on stone). Never use champagne for small text on light backgrounds.
+- No pure white (#FFF) backgrounds anywhere. Use linen for cards.
+- Primary button: forest background, cream text, 999px radius, 52px min height, champagne hairline. Secondary: transparent with forest outline (cream outline on dark).
+- Cards: linen, 20px radius, 1px hairline rgba(111,92,48,.22), soft layered shadow.
+- Section padding clamp(72px, 10vw, 136px), max content width 1240px.
+- Type: H1 clamp(2.6rem, 6.5vw, 5.5rem), line-height 1.04, tracking -0.02em. H2 clamp(2rem, 4.2vw, 3.5rem). Body 16-18px/1.7. Eyebrows 12px uppercase, tracking .18em, brass on light and champagne on dark.
+- Section rhythm (alternate light and dark): Hero stone, Trust linen, About taupe, Why Choose Us forest, Treatments stone, Smile Transformation forest, Smile Gallery taupe, Meet the Dentist stone, Inside the Clinic night, Testimonials stone, Patient Journey taupe, FAQ stone, Booking forest, Location stone, Footer night.
+
+`forest` theme values to add (use the component's own variable prefix: `--al-` for AnimatedList, `--chroma-` for ChromaGrid, `--pc-` for ProfileCard; ChromaGrid also gets `--chroma-media-edge: rgba(205,184,138,.14)`; ProfileCard also gets `--pc-shade: rgba(0,0,0,.4)`):
+- frame `rgba(17,48,42,.72)`; frame-edge `rgba(205,184,138,.16)`; frame-highlight `rgba(205,184,138,.10)`
+- frame-shadow `0 22px 44px -20px rgba(0,0,0,.65), 0 6px 16px -8px rgba(0,0,0,.4)`
+- tile `linear-gradient(180deg,#1F4A42 0%,#143832 100%)`; tile-edge `rgba(205,184,138,.18)`; tile-highlight `rgba(205,184,138,.20)`; tile-shadow `0 4px 10px -4px rgba(0,0,0,.55)`
+- well `rgba(205,184,138,.10)`; ink `#F1EBDD`; muted `rgba(241,235,221,.64)`
+- AnimatedList only: thumb `rgba(205,184,138,.28)`; ring `rgba(205,184,138,.55)`; ring-fill `rgba(205,184,138,.07)`; active `brightness(1.12)`
+- hover `brightness(1.1)`; press `brightness(.85)`
+
+## 4. MOTION PRINCIPLES AND FX GATING
+- Easing cubic-bezier(.22,1,.36,1) for reveals. No bounce, no loud springs, no looping except where specified.
+- Create `useFxProfile()` returning `{ reducedMotion, coarsePointer, lowPower, webgl2 }` from `prefers-reduced-motion`, `(pointer: coarse)`, `hardwareConcurrency <= 4` or `deviceMemory <= 4`, and a WebGL2 test.
+- Create `<LazyFx>`: mounts a WebGL component only within ~200px of the viewport and unmounts it when far away, so at most 3 WebGL contexts are alive at once. Affected components: Aurora, GradientBlinds, LightRays, Silk, HalftoneReveal, DitherVeil, FlexCarousel. Each needs a pure CSS or plain `<img>` fallback in the same palette, shown while loading, when `webgl2 === false`, and on `lowPower`. Load them with dynamic import. Every WebGL layer is `aria-hidden` (or paired with an accessible img), never blocks scrolling, and never intercepts clicks on content.
+- Hero sequence (ms from first paint): label 0-300, headline 300-1100, description 800-1300, buttons 1100-1500, image mask 400-1500, gold line draw 600-1800. Use a `<Delayed ms>` wrapper that renders the same text invisibly (same dimensions) before mounting, so there is no layout shift and SEO text stays present.
+- Page loader at most 1.2s: logo fade, thin champagne line expands, then it fades out while hero content is already mounted. Skipped on repeat visits (sessionStorage). Never blocks interaction.
+
+## 5. REACT BITS COMPONENT MAP (all 23; props are starting values to tune visually)
+
+### Original 15
+
+**SplitText** (hero headline and section titles)
+- Hero: `tag="h1"` (the only h1), `text="Where Exceptional Smiles Begin."`, `effect="rise"`, `splitType="words"`, `mask`, `delay={90}`, `duration={0.9}`, `trigger="load"`, `textAlign="left"`.
+- Section titles: `tag="h2"`, `effect="rise"`, `splitType="words"`, `mask`, `delay={70}`, `duration={0.8}`, `trigger="view"`, `threshold={0.15}`, `rootMargin="-60px"`. Titles are 8 words or fewer. Never `chars` on mobile.
+- For titles with an accent word, compose SplitText (`tag="span"`) plus GradientText with a matching rise and fade. On dark sections pass `color` as cream.
+
+**GradientText** (one or two accent words only)
+- On light: `colors={['#8A7443','#B39A62','#9C8450']}`. On dark: `colors={['#CDB88A','#E6D9B8','#CDB88A']}`. `variant="linear"`, `animationSpeed={10}`, `yoyo`, `glow={0}`. Used on "Exceptional" in the hero and one word in the booking headline.
+
+**BlurText** (descriptions)
+- Hero: `effect="blur"`, `animateBy="words"`, `direction="bottom"`, `delay={45}`, `stepDuration={0.35}`, `blur={8}`, `distance={14}`, `trigger="load"`. Section descriptions of 35 words or fewer: `trigger="view"`, `delay={30}`. Style with className (DM Sans, 80% text colour, max-width 52ch).
+
+**ScrollReveal** (exactly 3 uses)
+1. About philosophy statement: `mode="scrub"`, `splitBy="words"`, `effect="fade"`, `stagger={0.04}`, `baseOpacity={0.14}`, `baseRotation={0}`, `enableBlur`, `blurStrength={4}`, `smoothing={0.4}`.
+2. Treatments intro paragraph: `mode="enter"`, `splitBy="lines"`, `effect="rise"`, `duration={0.8}`, `stagger={0.1}`, `baseRotation={0}`.
+3. Featured testimonial quote: `mode="enter"`, `splitBy="words"`, `effect="rise"`, `stagger={0.03}`, `duration={0.7}`, `baseRotation={0}`.
+- Use `as="p"` where it is not a heading. Override `textClassName` to Playfair 400-500. Call `ScrollTrigger.refresh()` after fonts and images load.
+
+**RotatingText** (exactly once)
+- Hero sub-line "Dentistry for [ ]": `texts={['Natural Smiles','Lasting Confidence','Exceptional Care']}`, `effect="slide"`, `direction="up"`, `rotationInterval={3400}`, `staggerDuration={0.02}`, `splitLevelClassName="overflow-hidden pb-1"`, `pauseOnHover`, `auto={!reducedMotion}`. Playfair italic in forest. Reserve min-width and min-height so layout never jumps.
+
+**ShinyText** (small labels only)
+- Hero badge "Advanced Cosmetic Dentistry": `color="#6F5C30"`, `shineColor="#B79F65"`, `speed={3.5}`, `delay={2.5}`, `shineWidth={35}`, `softness={0.9}`, `trigger="loop"`, `pauseOnHover`.
+- Booking eyebrow on forest: `color="#CDB88A"`, `shineColor="#F1EBDD"`.
+
+**Aurora** (hero background)
+- `lightMode`, `colorStops={['#B8A57C','#8FA596','#C9BDA2']}` (muted champagne, sage, warm sand), `opacity={0.5}`, `amplitude={0.8}`, `blend={0.7}`, `height={0.6}`, `speed={0.5}`, `glow={0.35}`, `layers={2}`, `mouseInteraction={!coarsePointer}`, `dpr={1.5}`. Very faint, over the stone base.
+
+**GradientBlinds** (decorative arch behind the hero photo, not full-bleed)
+- `lightMode`, `gradientColors={['#CDB88A','#B9AE95','#8FA596']}`, `blindCount={12}`, `blindMinWidth={50}`, `angle={12}`, `spotlightRadius={0.45}`, `shine={0.22}`, `relief={0.3}`, `glow={0.15}`, `sway={0.2}`, `hoverTilt={0.3}`, `clickEffect="none"`, `noise={0.1}`, `gradientSpeed={0.2}`, `idle="drift"`. Static CSS gradient arch on mobile, lowPower and reduced motion.
+
+**Noise** (almost invisible grain, inside sections, not a global overlay)
+- On hero, About, Testimonials, Smile Transformation, Inside the Clinic and Footer: `opacity={0.07}` (0.09 on dark), `size={1}`, `fps={0}`, `blendMode="soft-light"`, `contrast={0.4}`, `colored={false}`, all other effects 0.
+
+**LightRays** (Smile Transformation, forest)
+- `raysOrigin="top-center"`, `raysColor="#CDB88A"`, `raysSpeed={0.6}`, `lightSpread={0.7}`, `rayLength={2.2}`, `rayDensity={0.8}`, `raySharpness={0.2}`, `glow={0.3}`, `haze={0.45}`, `atmosphere={0}`, `saturation={0.7}`, `intensity={0.5}`, `fadeDistance={0.9}`, `followMouse={!coarsePointer}`, `mouseInfluence={0.06}`, `cursorShadow={false}`, `clickPulse={false}`, `opacity={0.65}`.
+
+**Silk** (Booking section, full-width, forest)
+- `color="#11302A"`, `sheenColor="#CDB88A"`, `speed={2.5}`, `scale={1}`, `rotation={0.4}`, `depth={0.6}`, `sheen={0.3}`, `glow={0.2}`, `noiseIntensity={0.8}`, `ripple={0.6}`, `wave={0.8}`, `interactionStrength={0.6}`, `mouseInteraction={!coarsePointer}`, `clickRipple={false}`, `intro`. Add a dark gradient overlay behind the text for at least 4.5:1 contrast.
+
+**ImageTrail** ("Inside the Clinic" band in About, desktop only)
+- Only when `(pointer: fine)` and width ≥ 1024px. A 420px band on taupe with centered text "Step inside" (pointer-events none). `items`: 8 clinic photos, `size={200}`, `aspectRatio={1.25}`, `radius={16}`, `threshold={90}`, `lifetime={0.55}`, `appearScale={0.6}`, `zoom={1.4}`, `flash={0.1}`, `exitScale={0.7}`, `drift={0.2}`, `rotation={3}`, `sizeVariance={0.15}`. On touch and tablet, replace with a horizontal scroll-snap photo strip.
+
+**Magnet** (main appointment CTA only)
+- Wraps the hero "Book Appointment" button only: `padding={90}`, `magnetStrength={3}`, `maxOffset={14}`, `disabled={coarsePointer || reducedMotion}`.
+
+**CountUp** (trust strip)
+- Four stats from siteConfig (years of experience, patients treated, treatments offered, rating): `mode="roll"`, `easing="expo"`, `duration={2.2}`, `trigger="view"`, `separator=","`, `suffix="+"` where relevant, `delay` staggered 0.12 per stat. Playfair numerals in forest, on linen with hairline dividers. Values are PLACEHOLDERS marked `// REPLACE WITH VERIFIED NUMBER`; hide any stat that is null. 2x2 grid on mobile.
+
+**HalftoneReveal** (one small accent in About)
+- Secondary clinic-interior image (a real treatment-room detail): `src` same-origin, `fit="cover"`, `mode="duotone"`, `shape="dot"`, `cellSize={6}`, `inkColor="#11302A"`, `accentColor="#8A7443"`, `paperColor="#D4CAB7"`, `contrast={1.05}`, `revealRadius={130}`, `softness={0.7}`, `linger={1.3}`, `misregistration={0.08}`, `wander={!coarsePointer}`, `clickBurst={false}`, `reverse={coarsePointer}`. Accessible `<img>` or `role="img"` with alt text, plus a plain `<img>` fallback when WebGL2 is missing. (The dentist portrait no longer uses this; see ProfileCard.)
+
+### New 8
+
+**TextType** (use on SOME texts only: short lines, never the h1 or section h2s)
+Use `startOnVisible`, `typeEffect="fade"`, `cursorStyle="bar"`, `cursorGlide`, `cursorBlinkDuration={0.6}`, `typingSpeed={42}`, `mistakes={0}` (a medical brand never shows deliberate typos), `as="span"` or `as="p"`. Reserve min-height so there is no layout shift. The component already shows the full text instantly in reduced-motion mode, and its sr-only copy keeps the text accessible. Use it in exactly these 6 places:
+1. Hero trust line under the CTAs: `text="Private consultations. Clear plans. Unhurried care."`, `loop={false}`, `initialDelay={1800}`.
+2. Why Choose Us sub-line: `prefix="A clinic built around "`, `text={['your comfort.','clear explanations.','lasting care.']}`, `loop`, `deleteMode="select"`, `typeEffect="blur"`, `pauseDuration={2400}`.
+3. Treatments detail panel title: `text={selectedTreatment.title}` re-keyed on each selection, `loop={false}`, `typingSpeed={30}`, `cursorStyle="underscore"`, `as="h3"`.
+4. Smile Transformation case caption: `text={activeCase.caption}` re-keyed per case, `loop={false}`, `typingSpeed={28}`, `as="p"`.
+5. Booking section line: `prefix="Book a consultation for "`, `text={['a smile makeover.','dental implants.','clear aligners.','a routine check-up.']}`, `loop`, `deleteMode="backspace"`, `pauseDuration={2200}`.
+6. Footer tagline: `loop={false}`, `typingSpeed={36}`.
+
+**DitherVeil** (shows images as dithered prints that melt into full colour under the cursor)
+- Used in 2 places: the Why Choose Us image and the Location "Visit us" photo.
+- Why Choose Us: `src` = advanced-technology photo (scanner, X-ray or treatment room), `fit="cover"`, `pattern="floyd"`, `palette="duotone"`, `pixelSize={coarsePointer ? 3 : 2}`, `inkColor="#0B1F1B"`, `paperColor="#E3DBCB"`, `contrast={1.1}`, `revealRadius={190}`, `softness={0.6}`, `linger={1.2}`, `rimColor="#CDB88A"`, `rim={0.3}`, `wander={!coarsePointer}`, `clickBurst={false}`, `reverse={coarsePointer}` (on touch the real photo is visible and the dither appears under the finger). 4:5 ratio, 24px radius.
+- Location photo: same palette, `pattern="bayer"`, `pixelSize={3}`, `revealRadius={170}`, `rim={0}`.
+- Same-origin images only. Give it a plain `<img>` fallback and an accessible label. Cap the container height at about 640px (Floyd diffusion runs on the CPU).
+
+**OrbitImages** (clinic spaces)
+- "Inside the Clinic" section on night green. Desktop and tablet: `images` = 7 clinic photos as `{src, alt}` with real alt text, `shape="ellipse"`, `baseWidth={1400}`, `radiusX={560}`, `radiusY={150}`, `rotation={-6}`, `duration={48}`, `itemSize={170}`, `itemRadius={14}`, `depth={0.6}`, `shadow={0.3}`, `hoverScale={1.06}`, `hoverSpeed={0.2}`, `draggable`, `clickToFront`, `showPath`, `pathColor="rgba(205,184,138,.38)"`, `pathDash={6}`, `intro`.
+- Mobile (width < 640px): switch to `shape="circle"`, `radius={420}`, `itemSize={210}`, 5 images, `depth={0.5}`, `pathDash={0}`. The component scales to its container, so make sure images stay legible and nothing overflows horizontally.
+- `centerContent`: the eyebrow "A look inside", a short Playfair line, and a secondary "Book a visit" link.
+- Pass `onItemClick` (this also makes the images keyboard-accessible) to open a simple accessible lightbox with a larger image, its caption, and a close button with focus trap and Escape.
+- Container has Noise and a subtle radial forest gradient behind it.
+
+**FlexCarousel** (Smile Gallery section)
+- "Smile Gallery" on taupe. Show 8 to 10 consented patient-smile portraits and clinic moments with neutral `title` and `subtitle` (e.g. "Consultation day", "[Placeholder: replace with consented patient photo]"). Container height 560px desktop and 440px mobile, text colour charcoal.
+- Props: `preset="arch"`, `intro="bloom"`, `fit="natural"`, `cardHeight={0.62}`, `gap={14}`, `radius={14}`, `bend={0.22}`, `dispersion={0.15}`, `squeeze={0.15}`, `focusOnClick`, `captions`, `captureWheel={false}` (never trap page scrolling), `followCursor={false}`, `autoplay={false}`.
+- If WebGL2 is unavailable or on lowPower, fall back to a native scroll-snap image carousel with the same items and arrow buttons.
+- Disclaimer under it: "Photos published with patient consent. Results vary by patient."
+
+**AnimatedList** (two uses; both use `theme="forest"`)
+1. Clinic advantages on the forest "Why Choose Us" section (left column, with the DitherVeil image on the right). Items (title plus a short neutral description, with placeholders where facts are needed):
+   - Experienced dental professionals ("Qualified clinicians. Details on request.")
+   - Advanced dental technology ("Modern diagnostics and equipment. [List verified equipment]")
+   - Personalized treatment plans ("A plan built around your goals and health.")
+   - Comfortable patient experience ("Unhurried appointments in a calm setting.")
+   - Transparent treatment information ("Options and costs explained before you decide.")
+   - Props: `animation="pop"`, `stagger={0.08}`, `animateOnce`, `initialSelectedIndex={0}`, `selectOnHover={!coarsePointer}`, `showGradients={false}`, `displayScrollbar={false}`, `radius={16}`, `gap={10}`, `width={560}`, `maxHeight={560}`, `accentColor="#CDB88A"`. Add a matching free icon per row from `@hugeicons/core-free-icons` (verify the export names exist).
+2. Treatments list on the stone "Treatments" section (left column), items exactly: Cosmetic Dentistry, Teeth Whitening, Dental Implants, Smile Makeovers, Clear Aligners, Root Canal Treatment. Each has a one-line description and icon. Props: `animation="slide"`, `stagger={0.07}`, `animateOnce`, `initialSelectedIndex={0}`, `selectOnHover={false}`, `showGradients={false}`, `onItemSelect` (click, tap or Enter updates the detail panel), `accentColor="#CDB88A"`, `width={520}`. Add a small hint "Select a treatment to see details".
+- Both lists are single-column and fluid on mobile (`width` capped to 100%).
+
+**TiltedCard** (two uses)
+1. Treatments detail panel (right column): shows the selected treatment's photo (re-key on selection with a short crossfade). `containerHeight="440px"`, `imageHeight="440px"`, `imageWidth="100%"` (max 380px), `rotateAmplitude={8}`, `scaleOnHover={1.03}`, `glare={0.3}`, `shadow={0.45}`, `parallax={0.6}`, `smoothness={0.65}`, `radius={20}`, `gyroscope={false}`, `intro`, `showTooltip={!coarsePointer}`, `captionText={treatment.title}`. `backContent` holds a short neutral description plus an "Enquire about this" link that scrolls to booking with the treatment preselected. Use `stopPropagation` on that link so it does not flip the card. Above the card, the TextType title (see TextType #3).
+2. Patient Journey step cards: 4 TiltedCards (one per step), each with a relevant clinic photo, `containerHeight="320px"`, `rotateAmplitude={7}`, `glare={0.25}`, `shadow={0.4}`, `gyroscope={false}`, `introDelay={i * 120}`. Wrap a step number ("01") and the step title in `<TiltedCardLayer depth={30}>` over a bottom scrim. `backContent` is a one or two sentence description of the step. 4 columns on desktop, 2 on tablet, 1 on mobile; on touch, tap flips the card.
+
+**ChromaGrid** (Treatment Gallery under the treatments panel)
+- 6 items, one per treatment, each with a real treatment photo, `title`, `subtitle` and a muted `accent`: champagne `#C9B07C`, sage `#8FA89A`, clay `#B58F6B`, mist `#9DB4B0`, olive `#A3A27A`, sand `#C8B79A`. No `url` (the cards are not links).
+- Props: `theme="forest"`, `reveal="spotlight"`, `columns={3}`, `minCardWidth={150}`, `gap={14}`, `radius={240}`, `softness={0.7}`, `damping={0.4}`, `fadeOut={0.7}`, `grayscale={0.85}`, `dim={0.1}`, `glow={0.35}`, `borderGlow={0.8}`, `aspectRatio="4 / 3"`, `cardRadius={18}`, `showInfo`. It shows 3 columns on desktop, 2 on tablet and mobile; the spotlight follows the finger on touch.
+
+**ProfileCard** (Meet the Dentist; replaces the old halftone portrait)
+- On stone, beside the bio. Props: `theme="forest"`, `backdropColor="#11302A"`, `avatarUrl` = dentist portrait (same style as the clinic photography: natural, professional, in clinic attire), `iconUrl="/images/pattern-tooth.svg"` (create a small tileable, subtle champagne tooth or monogram line-pattern SVG so the holo foil shows only through it), `miniAvatarUrl` = clinic logo mark, `name="[Dr. Full Name]"`, `title="[Specialisation]"`, `handle="[clinicname]"`, `status="[Accepting new patients]"` (a placeholder to be confirmed), `statusColor="#8FB59A"`, `contactText="Book"`, `onContactClick` scrolls to booking, `radius={18}`, `holo={0.4}`, `glare={0.35}`, `tiltStrength={9}`, `parallax={6}`, `enableTilt`, `enableMobileTilt={false}`, `intro`. Keep the foil refined, not rainbow-loud.
+- Beside it: TextType eyebrow, qualifications and specialisations as editable placeholders, a personal introduction placeholder, and a "Book a consultation" button.
+
+## 6. PAGE STRUCTURE (in this order; anchor IDs on every section)
+
+**Navbar**: sticky and slim (64-72px). Left: wordmark placeholder with subtle entrance. Centre: Home / About / Treatments / Smile Gallery / Contact with animated underlines. Right: forest "Book Appointment" button. Transparent over the hero; after ~40px scroll it becomes stone glass (rgba(227,219,203,.82), backdrop-blur 14px, hairline). Mobile: hamburger opens a full-screen stone overlay with staggered Playfair links, large tap targets and a close button. Add a sticky bottom action bar on mobile (Call / WhatsApp / Book) with safe-area insets.
+
+1. **Hero** (stone): Aurora behind, Noise on top. Desktop two columns. Left: ShinyText badge, SplitText H1 + GradientText accent, "Dentistry for [RotatingText]", BlurText description, two CTAs (Magnet-wrapped "Book Appointment" and secondary "Explore Treatments"), TextType trust line. Right: tall arch-shaped clinical photograph (real clinic or consultation scene, see section 2) revealed by a clip-path mask (`inset(100% 0 0 0 round 220px 220px 0 0)` to `inset(0 round 220px 220px 0 0)`, 1.1s, inner scale 1.12 to 1) over the GradientBlinds frame, with a gold line that draws itself (SVG stroke-dashoffset). Very subtle parallax (about 20px, off on mobile and reduced motion) and a small glass info card (placeholder). Mobile: single column, 4:5 image below the copy, full-width stacked CTAs.
+2. **Trust strip** (linen): CountUp stats plus credential badge placeholders ("[Dental Council registration no.]", "[Association membership]").
+3. **About** (taupe, Noise): ScrollReveal philosophy statement, two short BlurText paragraphs, a main clinic photo with scroll mask reveal, the HalftoneReveal duotone accent image, three philosophy points with small animated icons, then the ImageTrail band (desktop) or snap strip (touch).
+4. **Why Choose Us** (forest): SplitText title, TextType sub-line, AnimatedList of the 5 advantages on the left, DitherVeil technology image on the right. On mobile the image stacks below the list.
+5. **Treatments** (stone): SplitText title, ScrollReveal intro. Left: AnimatedList of 6 treatments. Right: TiltedCard detail panel with TextType title. Below: "Treatment Gallery" ChromaGrid of 6 photos. Mobile: list, then card, then gallery.
+6. **Smile Transformation** (forest, LightRays, Noise): title and BlurText intro in cream. Custom before/after slider (pointer events with `touch-action: pan-y`, 44px handle, keyboard arrows, Home and End, `role="slider"` with `aria-valuenow`, "Before" and "After" labels, a one-time hint animation, a selector for 3 cases, and the TextType caption). Placeholder image pairs plus the disclaimer "Results vary by patient. Photos published with patient consent." Never imply guaranteed outcomes.
+7. **Smile Gallery** (taupe): FlexCarousel, with the fallback and disclaimer from section 5.
+8. **Meet the Dentist** (stone): ProfileCard plus bio, as specified.
+9. **Inside the Clinic** (night, Noise): OrbitImages with lightbox.
+10. **Testimonials** (stone, Noise): ScrollReveal featured quote, then a horizontal scroll-snap carousel (swipe, desktop drag, prev/next, dots, keyboard). Clearly marked placeholders "[Replace with verified patient review]" with a source-link field. Stars only when provided.
+11. **Patient Journey** (taupe): "Your visit, made simple" with the 4 TiltedCard steps (Book your consultation, Meet your dentist, Receive a personalised treatment plan, Begin your treatment) connected by a gold line that draws on scroll (horizontal on desktop, vertical on mobile).
+12. **FAQ** (stone): 6 to 8 questions (appointments, procedures, costs, recovery, comfort/anaesthesia, payments and insurance, emergency visits). Accessible accordion (`aria-expanded`, smooth height via grid-template-rows). Costs say "confirmed after consultation". FAQPage JSON-LD.
+13. **Booking / Final CTA** (forest, Silk): ShinyText eyebrow, SplitText headline "Your best smile starts with one appointment." with a GradientText accent, the TextType line, then a linen booking card (section 7), plus phone, WhatsApp and a short reassurance note. Add a "Flexible payment options: [confirm with clinic]" placeholder line.
+14. **Location and Contact** (stone): address, clickable `tel:`, WhatsApp (`wa.me` with a prefilled message), email, hours table with a computed "Open now" indicator, the DitherVeil "Visit us" photo, a lazy-loaded Google Maps iframe (placeholder embed URL), and a "Get directions" button.
+15. **Footer** (night, Noise): quick links with underline-sweep hover, contact details, social placeholders, TextType tagline, small legal and medical disclaimer, copyright.
+
+## 7. FUNCTIONAL REQUIREMENTS
+- **Booking form**: full name, phone, email, treatment (select, includes the 6 treatments plus "Not sure yet"), preferred date (min today), preferred time window, "How soon would you like to be seen?" (select), optional message, consent checkbox, hidden honeypot. Inline validation on blur and submit, specific error messages in an `aria-live` region, and loading, success and failure states.
+- Submit to `VITE_FORM_ENDPOINT` (e.g. Formspree). If it is not configured, fall back to opening WhatsApp with a prefilled message built from the form data.
+- Inputs 48px tall, 16px font (prevents iOS zoom), correct `type`, `inputmode` and `autocomplete`.
+- "Enquire" links and the ProfileCard "Book" button scroll to booking and preselect the relevant treatment.
+- Phone and WhatsApp links clickable in nav, hero, bottom bar, contact and footer. Smooth anchor scroll with offset for the sticky nav. Visible focus rings. No custom cursor.
+
+## 8. RESPONSIVE RULES (mobile-first, critical)
+Recompose layouts for small screens; do not just shrink the desktop layout.
+- Test at 320, 375, 390, 768, 1024, 1440px. No horizontal scrolling, overlap, clipped text or oversized elements. Use `clamp()` and `min-height: 100svh`.
+- Replace every hover-only interaction with a touch equivalent: ImageTrail becomes a swipe strip, Magnet is disabled, tilt uses press feedback, AnimatedList hover-selection is off, DitherVeil and Halftone use `reverse`, OrbitImages switches to the circle layout, and FlexCarousel does not capture the wheel.
+- Tap targets are at least 44px. Carousels and sliders work by touch and never trap vertical scrolling.
+- Mobile animation budget: SplitText by words only, shorter durations, GradientBlinds becomes a static gradient, no parallax, at most one WebGL layer in view, Aurora at a reduced dpr.
+- Responsive images with `srcset` and `sizes`, explicit dimensions, lazy loading below the fold.
+
+## 9. PERFORMANCE, ACCESSIBILITY, SEO
+- Lighthouse mobile target: 90+ performance, 95+ accessibility, best practices and SEO. Code-split every WebGL and heavy component. Pause off-screen animation (the components already support this; don't defeat it).
+- Honour `prefers-reduced-motion` everywhere: static layouts, no auto-rotation, no parallax, no looping.
+- Semantic landmarks, one H1, logical heading outline, alt text on every image, 4.5:1 text contrast (check cream on forest and brass on stone).
+- SEO: title and meta description, Open Graph, canonical URL, `Dentist` / `LocalBusiness` JSON-LD with placeholder NAP data (consistent across the site), FAQPage JSON-LD, sitemap.xml, robots.txt.
+
+## 10. CONTENT RULES
+- NEVER invent credentials, registration numbers, patient reviews, statistics, treatment results, awards or medical claims. Use clearly marked editable placeholders such as `[Clinic Name]`, `[Dr. Full Name]`, `[Verified number]`.
+- Copy tone: calm, confident, understated. No hype, no "best in city", no guarantees, no prices unless provided.
+- Premium positioning comes from clarity, calm layout, precise detail and an easy booking path, not from gold, glitter or exaggeration.
+
+## 11. QA CHECKLIST (verify before finishing)
+- All 23 components are present, imported with their CSS, and gated as specified. Count them: SplitText, BlurText, GradientText, ScrollReveal, RotatingText, ShinyText, Aurora, Silk, GradientBlinds, Noise, LightRays, ImageTrail, Magnet, CountUp, HalftoneReveal, TextType, DitherVeil, OrbitImages, FlexCarousel, AnimatedList, TiltedCard, ChromaGrid, ProfileCard.
+- The palette is the darker stone, taupe and forest scheme with no pure white. Photos follow the clinical direction and grade.
+- The `forest` themes are applied to AnimatedList, ChromaGrid and ProfileCard.
+- The hero timing matches section 4. No console errors. No horizontal scroll at 320px. Form validation, success and WhatsApp fallback all work. The slider, carousels, accordion, orbit lightbox and mobile menu work by touch and keyboard. Reduced-motion mode is calm and complete. At most 3 WebGL contexts are alive at once, and every WebGL component has a working fallback.
+
+Deliver the complete project with a short README covering setup, where to edit content, where to place real photos (with the shot brief per image), and where to set the form endpoint.

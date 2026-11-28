@@ -1,0 +1,6 @@
+{
+  "name": "[Clinic Name] — Luxury Cosmetic & Restorative Dentistry",
+  "description": "Calm, evidence-led cosmetic and restorative dentistry in a serene architectural setting. Book a private consultation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

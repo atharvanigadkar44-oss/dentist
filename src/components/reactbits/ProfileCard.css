@@ -1,0 +1,157 @@
+.rb-profile-card-wrap {
+  perspective: 1100px;
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+}
+
+.rb-profile-card {
+  position: relative;
+  width: 100%;
+  min-height: 490px;
+  border-radius: var(--pc-radius, 18px);
+  background: var(--pc-frame);
+  border: 1px solid var(--pc-frame-edge);
+  box-shadow: var(--pc-frame-shadow);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rb-profile-card__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.rb-profile-card__foil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--pc-foil);
+  mix-blend-mode: soft-light;
+  mask-repeat: repeat;
+  mask-size: 96px 96px;
+  -webkit-mask-repeat: repeat;
+  -webkit-mask-size: 96px 96px;
+  transition: opacity 280ms ease;
+}
+
+.rb-profile-card__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  transition: opacity 240ms ease;
+}
+
+.rb-profile-card__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 31, 27, 0.25) 0%,
+    rgba(11, 31, 27, 0.05) 38%,
+    var(--pc-shade, rgba(0, 0, 0, 0.4)) 72%,
+    rgba(11, 31, 27, 0.92) 100%
+  );
+}
+
+.rb-profile-card__avatar {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rb-profile-card__header {
+  position: relative;
+  z-index: 4;
+  padding: 20px 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rb-profile-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--pc-tile);
+  border: 1px solid var(--pc-tile-edge);
+  color: var(--pc-ink);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rb-profile-card__footer {
+  position: relative;
+  z-index: 4;
+  margin: 14px;
+  padding: 16px;
+  border-radius: calc(var(--pc-radius, 18px) - 4px);
+  background: var(--pc-tile);
+  border: 1px solid var(--pc-tile-edge);
+  box-shadow: var(--pc-tile-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.rb-profile-card__contact {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #CDB88A;
+  color: #11302A;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid rgba(241, 235, 221, 0.35);
+  cursor: pointer;
+  transition: filter 200ms ease, transform 200ms ease;
+}
+
+.rb-profile-card__contact:hover {
+  filter: var(--pc-hover, brightness(1.08));
+}
+
+.rb-profile-card__contact:active {
+  filter: var(--pc-press, brightness(0.88));
+  transform: scale(0.98);
+}
+
+@keyframes pcIntro {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rb-profile-card--intro {
+  animation: pcIntro 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-profile-card--intro {
+    animation: none;
+  }
+}

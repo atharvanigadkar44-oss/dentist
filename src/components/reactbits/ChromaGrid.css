@@ -1,0 +1,88 @@
+.rb-chroma-grid {
+  position: relative;
+  border-radius: 22px;
+  padding: 14px;
+  background: var(--chroma-frame);
+  border: 1px solid var(--chroma-frame-edge);
+  box-shadow: var(--chroma-frame-shadow);
+  overflow: hidden;
+}
+
+.rb-chroma-grid__items {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--chroma-gap, 14px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1024px) {
+  .rb-chroma-grid__items {
+    grid-template-columns: repeat(var(--chroma-cols, 3), minmax(var(--chroma-min-w, 150px), 1fr));
+  }
+}
+
+.rb-chroma-grid__card {
+  position: relative;
+  border-radius: var(--chroma-card-radius, 18px);
+  overflow: hidden;
+  background: var(--chroma-tile);
+  border: 1px solid var(--chroma-tile-edge);
+  box-shadow: var(--chroma-tile-shadow);
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rb-chroma-grid__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--chroma-aspect, 4 / 3);
+  overflow: hidden;
+  border-bottom: 1px solid var(--chroma-media-edge, rgba(205, 184, 138, 0.14));
+}
+
+.rb-chroma-grid__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(var(--chroma-gray, 0.85)) brightness(calc(1 - var(--chroma-dim, 0.1)));
+  transition: filter 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rb-chroma-grid__card[data-active='true'] .rb-chroma-grid__img,
+.rb-chroma-grid__card:hover .rb-chroma-grid__img {
+  filter: grayscale(0) brightness(1);
+  transform: scale(1.03);
+}
+
+.rb-chroma-grid__card[data-active='true'] {
+  border-color: var(--chroma-accent, rgba(205, 184, 138, 0.5));
+}
+
+.rb-chroma-grid__info {
+  padding: 12px 14px 14px;
+}
+
+.rb-chroma-grid__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--chroma-ink);
+  line-height: 1.25;
+}
+
+.rb-chroma-grid__subtitle {
+  margin-top: 3px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--chroma-muted);
+}
+
+.rb-chroma-grid__spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}

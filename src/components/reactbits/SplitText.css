@@ -1,0 +1,21 @@
+.rb-split-text {
+  display: block;
+}
+
+.rb-split-text--inline {
+  display: inline-block;
+}
+
+.rb-split-text .rb-split-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.rb-split-text--hover-lift span {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rb-split-text--hover-lift:hover span {
+  transform: translateY(-2px);
+}

@@ -1,0 +1,14 @@
+.rb-magnet {
+  display: inline-block;
+}
+
+.rb-magnet.w-full {
+  display: block;
+  width: 100%;
+}
+
+.rb-magnet__inner {
+  display: inline-block;
+  width: 100%;
+  will-change: transform;
+}

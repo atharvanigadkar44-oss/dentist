@@ -1,0 +1,20 @@
+.rb-scroll-reveal {
+  margin: 0;
+}
+
+.rb-scroll-reveal__text {
+  line-height: 1.35;
+}
+
+.rb-scroll-reveal__word {
+  display: inline-block;
+  will-change: opacity, transform, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-scroll-reveal__word {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

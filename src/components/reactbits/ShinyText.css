@@ -1,0 +1,44 @@
+.rb-shiny-text {
+  display: inline-block;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation-name: rbShineSweep;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.rb-shiny-text--hover {
+  animation: none;
+}
+
+.rb-shiny-text--hover:hover {
+  animation-name: rbShineSweep;
+  animation-iteration-count: 1;
+}
+
+.rb-shiny-text--pause:hover {
+  animation-play-state: paused;
+}
+
+@keyframes rbShineSweep {
+  0% {
+    background-position: 150% 0;
+  }
+  55% {
+    background-position: -50% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-shiny-text {
+    animation: none !important;
+    background-image: none !important;
+    color: var(--rb-shiny-base, #6F5E36);
+    -webkit-text-fill-color: var(--rb-shiny-base, #6F5E36);
+  }
+}
